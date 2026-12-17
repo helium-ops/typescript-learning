@@ -10,6 +10,7 @@ type Order = {
 };
 let cashInRegister: number = 100;
 let nextOrderId: number = 1;
+let nextPizzaId: number = 1;
 const orderQueue: Order[] = [];
 const menu: Pizza[] = [
   { name: "Margherita", price: 8 },
@@ -18,10 +19,24 @@ const menu: Pizza[] = [
   { name: "Veggie", price: 9 },
 ];
 
-function addNewPizza(pizzaObj: Pizza): void {
-    pizzaObj.id = nextOrderId++;
-  menu.push(pizzaObj);
+function addNewPizza(pizzaObj: Omit<Pizza, 'id'>): Pizza {
+    const newPizza: Pizza = {
+      ...pizzaObj,
+      id: nextOrderId++
+    }
+  menu.push(newPizza);
+  return newPizza
 }
+
+function addToArray<Type>(array: Type[], item: Type): Type[] {
+array.push(item)
+return array
+}
+// example usage:
+addToArray<Pizza>(menu, {id: nextPizzaId++, name: "Chicken Bacon Ranch", price: 12 })
+addToArray<Order>(orderQueue, { id: nextOrderId++, pizza: menu[2], status: "completed" })
+
+
 function placeOrder(pizzaName: string): Order {
   const selectedPizza = menu.find((pizzaObj) => pizzaObj.name === pizzaName);
   if (selectedPizza === undefined) {
@@ -61,9 +76,9 @@ export function getPizzaDetail(identifier: string | number): Pizza {
     throw new TypeError("Parameter `identifier` must be a string or a number.");
   }
 }
-addNewPizza({ name: "Chicken Bacon Ranch", price: 12 });
-addNewPizza({ name: "BBQ Chicken", price: 12 });
-addNewPizza({ name: "Spicy Sausage", price: 11 });
+// addNewPizza({ name: "Chicken Bacon Ranch", price: 12 });
+// addNewPizza({ name: "BBQ Chicken", price: 12 });
+// addNewPizza({ name: "Spicy Sausage", price: 11 });
 placeOrder("Chicken Bacon Ranch");
 completeOrder(1);
 console.log("Menu:", menu);
